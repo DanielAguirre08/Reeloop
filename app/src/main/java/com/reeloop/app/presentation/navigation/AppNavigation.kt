@@ -2,6 +2,7 @@ package com.reeloop.app.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -103,11 +104,7 @@ fun AppNavigation(navController: NavHostController, sesion: SesionRepository) {
             PerfilScreen(
                 onMisObjetos = { navController.navigate(Rutas.MIS_OBJETOS) },
                 onSolicitudes = { navController.navigate(Rutas.SOLICITUDES) },
-                onSesionCerrada = {
-                    navController.navigate(Rutas.LOGIN) {
-                        popUpTo(navController.graph.id) { inclusive = true }
-                    }
-                }
+                onSesionCerrada = navController::irALogin
             )
         }
         composable(Rutas.SOLICITUDES) {
@@ -140,5 +137,15 @@ fun AppNavigation(navController: NavHostController, sesion: SesionRepository) {
             route = Rutas.PASAPORTE,
             arguments = listOf(navArgument("id") { type = NavType.StringType })
         ) { PasaporteScreen() }
+    }
+}
+
+internal fun NavController.irALogin() {
+    // Las pestañas guardadas también pertenecen a la sesión que se acaba de cerrar.
+    listOf(Rutas.INICIO, Rutas.EXPLORAR, Rutas.PUBLICAR, Rutas.IMPACTO, Rutas.PERFIL)
+        .forEach { clearBackStack(it) }
+    navigate(Rutas.LOGIN) {
+        popUpTo(graph.id) { inclusive = true }
+        launchSingleTop = true
     }
 }

@@ -38,6 +38,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import android.content.Intent
 import com.reeloop.app.domain.repository.SesionRepository
 import com.reeloop.app.navigation.Rutas
+import com.reeloop.app.navigation.irALogin
 import com.reeloop.app.ui.theme.TextoOscuro
 import com.reeloop.app.ui.theme.VerdePrincipal
 
@@ -119,9 +120,7 @@ fun ApptopBar(navController: NavController, sesion : SesionRepository){
                     onClick = {
                         menuAbierto = false
                         sesion.cerrar()
-                        navController.navigate(Rutas.LOGIN) {
-                            popUpTo(navController.graph.id) { inclusive = true }
-                        }
+                        navController.irALogin()
                     }
                 )
             }
