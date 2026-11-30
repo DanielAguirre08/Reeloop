@@ -1,6 +1,5 @@
 package com.reeloop.app.presentation.common
 
-import android.widget.Button
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -43,9 +42,15 @@ fun BotonPrincipal(
 }
 
 @Composable
-fun BotonSecundario (texto: String , onClick: () -> Unit, modifier: Modifier = Modifier){
+fun BotonSecundario(
+    texto: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    habilitado: Boolean = true
+) {
     OutlinedButton(
         onClick,
+        enabled = habilitado,
         shape = CircleShape,
         border = BorderStroke(1.5.dp, VerdePrincipal),
         colors = ButtonDefaults.outlinedButtonColors(Color.White),
