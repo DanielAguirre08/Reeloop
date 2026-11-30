@@ -2,9 +2,7 @@ package com.reeloop.app.presentation.common
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -30,12 +28,14 @@ fun CampoTexto(
     teclado: KeyboardType = KeyboardType.Text ,
     readOnly: Boolean = false,
     lineas: Int = 1,
-    icono: ImageVector? = null
+    icono: ImageVector? = null,
+    habilitado: Boolean = true
 ) {
     OutlinedTextField(
         value = valor,
         onValueChange = onCambio,
         label = { Text(etiqueta) },
+        enabled = habilitado,
         readOnly = readOnly,
         trailingIcon = icono?.let { { Icon(it, contentDescription = null) } },
         singleLine = lineas == 1,

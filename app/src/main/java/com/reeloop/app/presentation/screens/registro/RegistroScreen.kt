@@ -20,7 +20,7 @@ fun RegistroScreen(onRegistrado: () -> Unit, onYaTengoCuenta: () -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         PantallaPendiente("Registro", "Módulo B", modifier = Modifier)
-        BotonPrincipal("Registrarme (prueba)", onRegistrado)
+        BotonPrincipal("Registrarme", onRegistrado, habilitado = false)
         BotonSecundario("Ya tengo cuenta", onYaTengoCuenta)
     }
 }
