@@ -1,5 +1,7 @@
 package com.reeloop.app.navigation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -22,6 +24,7 @@ import com.reeloop.app.presentation.screens.solicitudes.SolicitudesScreen
 
 @Composable
 fun AppNavigation(navController: NavHostController, sesion: SesionRepository) {
+    val usuario by sesion.usuario.collectAsState()
 
     // Ir a una pestaña de la barra inferior sin apilar pantallas repetidas
     val irAPestana: (String) -> Unit = { destino ->
@@ -41,7 +44,7 @@ fun AppNavigation(navController: NavHostController, sesion: SesionRepository) {
 
     NavHost(
         navController = navController,
-        startDestination = if (sesion.usuario.value != null) Rutas.INICIO else Rutas.LOGIN
+        startDestination = if (usuario != null) Rutas.INICIO else Rutas.LOGIN
     ) {
         composable(Rutas.LOGIN) {
             LoginScreen(
