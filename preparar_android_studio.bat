@@ -68,6 +68,8 @@ if not exist "%ANDROID_SDK_DIR%\platform-tools" (
 )
 
 set "SDK_GRADLE=%ANDROID_SDK_DIR:\=/%"
+rem En archivos .properties, el separador de unidad de Windows debe escaparse.
+set "SDK_GRADLE=%SDK_GRADLE::=\:%"
 > "local.properties" echo sdk.dir=%SDK_GRADLE%
 echo [OK] local.properties configurado para este equipo.
 echo.
