@@ -15,27 +15,27 @@ import com.reeloop.app.ui.theme.Rojo
 import com.reeloop.app.ui.theme.VerdeOscuro
 
 @Composable
-fun SnackbarCustom(hostState: SnackbarHostState, tipo: SnackbarTipo){
-    SnackbarHost(hostState = hostState){data ->
+fun SnackbarCustom(hostState: SnackbarHostState, tipo: SnackbarTipo) {
+    SnackbarHost(hostState = hostState) { data ->
         val colorFondo = when (tipo) {
             SnackbarTipo.SUCCESS -> VerdeOscuro
             SnackbarTipo.ERROR -> Rojo
             SnackbarTipo.WARNING -> Color(0xFFF57C00)
             SnackbarTipo.INFO -> Color(0xFF0288D1)
             SnackbarTipo.DEFAULT -> Color(0xFF000000)
-    }
-        Surface( modifier = Modifier.padding(16.dp),
+        }
+        Surface(
+            modifier = Modifier.padding(16.dp),
             shape = RoundedCornerShape(8.dp),
             color = colorFondo,
             contentColor = Color.White,
-            shadowElevation = 6.dp) {
+            shadowElevation = 6.dp
+        ) {
+            Text(
+                text = data.visuals.message,
+                modifier = Modifier.padding(16.dp),
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
-        Text(
-            text = data.visuals.message,
-            modifier = Modifier.padding(16.dp),
-            style = MaterialTheme.typography.bodyMedium
-        )
-
-        }
-
+    }
 }

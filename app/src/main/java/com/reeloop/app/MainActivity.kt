@@ -34,7 +34,6 @@ class MainActivity : ComponentActivity() {
             ReeloopTheme {
                 val navController = rememberNavController()
 
-
                 AppScaffold(navController, eventBus, sesion) { padding ->
                     Box(modifier = Modifier.fillMaxSize().padding(padding)) {
                         AppNavigation(navController, sesion)
