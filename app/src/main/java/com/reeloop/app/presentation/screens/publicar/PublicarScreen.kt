@@ -2,6 +2,7 @@ package com.reeloop.app.presentation.screens.publicar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,7 @@ import com.reeloop.app.presentation.common.BotonPrincipal
 import com.reeloop.app.presentation.common.CampoSelector
 import com.reeloop.app.presentation.common.CampoTexto
 import com.reeloop.app.presentation.common.ChipOpcion
+import com.reeloop.app.presentation.common.esPantallaCompacta
 import com.reeloop.app.ui.theme.Borde
 import com.reeloop.app.ui.theme.Rojo
 import com.reeloop.app.ui.theme.TextoOscuro
@@ -46,6 +48,7 @@ fun PublicarScreen(
     viewModel: PublicarViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val compacta = esPantallaCompacta()
 
     // Cuando el ViewModel marca publicado = true, la pantalla navega.
     LaunchedEffect(uiState.publicado) {
@@ -61,7 +64,19 @@ fun PublicarScreen(
     ) {
         ZonaFoto()
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (compacta) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            CampoTexto(
+                valor = uiState.nombre,
+                onCambio = viewModel::onNombreChange,
+                etiqueta = "Nombre"
+            )
+            CampoSelector(
+                valor = uiState.categoria,
+                opciones = Opciones.categorias,
+                etiqueta = "Categoría",
+                onSeleccion = viewModel::onCategoriaChange
+            )
+        } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             CampoTexto(
                 valor = uiState.nombre,
                 onCambio = viewModel::onNombreChange,
@@ -84,7 +99,20 @@ fun PublicarScreen(
             lineas = 3
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (compacta) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            CampoSelector(
+                valor = uiState.conservacion,
+                opciones = Opciones.conservaciones,
+                etiqueta = "Conservación",
+                onSeleccion = viewModel::onConservacionChange
+            )
+            CampoTexto(
+                valor = uiState.peso,
+                onCambio = viewModel::onPesoChange,
+                etiqueta = "Peso (kg)",
+                teclado = KeyboardType.Decimal
+            )
+        } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             CampoSelector(
                 valor = uiState.conservacion,
                 opciones = Opciones.conservaciones,
@@ -102,7 +130,10 @@ fun PublicarScreen(
         }
 
         Text("Modalidad", fontWeight = FontWeight.Bold, color = TextoOscuro)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+        ) {
             Opciones.modalidades.forEach { modalidad ->
                 ChipOpcion(
                     texto = modalidad,
