@@ -32,7 +32,7 @@ import com.reeloop.app.ui.theme.TextoOscuro
 import com.reeloop.app.ui.theme.VerdePrincipal
 
 @Composable
-fun ApptopBar(navController: NavController, sesion : SesionRepository){
+fun ApptopBar(navController: NavController, sesion: SesionRepository) {
     val entrada by navController.currentBackStackEntryAsState()
     val ruta = entrada?.destination?.route
     if (ruta == null || ruta in Rutas.sinBarras) return

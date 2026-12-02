@@ -9,9 +9,6 @@ data class PublicarUiState(
     val conservacion: String = Opciones.conservaciones[1],
     val peso: String = "",                 // texto tal como lo escribe el usuario
     val modalidad: String = Opciones.DONACION,
-    val telefonoContacto: String = "",
-    val distrito: String = Opciones.distritosLima.first(),
-    val nombreImagen: String = "",
     val error: String = "",
     val estaCargando: Boolean = false,
     val publicado: Boolean = false

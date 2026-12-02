@@ -29,10 +29,7 @@ class ObjetoRepositoryImpl @Inject constructor(
                     peso = objeto.peso,
                     modalidad = objeto.modalidad,
                     propietarioId = objeto.propietarioId,
-                    propietarioNombre = objeto.propietarioNombre,
-                    telefonoContacto = objeto.telefonoContacto,
-                    distrito = objeto.distrito,
-                    imagenKey = objeto.imagenKey
+                    propietarioNombre = objeto.propietarioNombre
                 )
             )
         }) { it.toDomain() }

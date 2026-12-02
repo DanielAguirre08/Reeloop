@@ -69,7 +69,10 @@ fun ImpactoScreen(viewModel: ImpactoViewModel = hiltViewModel()) {
                 }
             }
             item {
-                TarjetaMetrica(resumen.intercambios.toString(), "Intercambios", Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TarjetaMetrica(resumen.prestamos.toString(), "Préstamos", Modifier.weight(1f))
+                    TarjetaMetrica(resumen.intercambios.toString(), "Intercambios", Modifier.weight(1f))
+                }
             }
             item {
                 Column(

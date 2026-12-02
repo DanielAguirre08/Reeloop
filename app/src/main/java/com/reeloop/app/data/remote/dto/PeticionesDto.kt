@@ -21,10 +21,7 @@ data class PublicarRequestDto(
     val peso: Double,
     val modalidad: String,
     val propietarioId: String,
-    val propietarioNombre: String,
-    val telefonoContacto: String,
-    val distrito: String,
-    val imagenKey: String
+    val propietarioNombre: String
 )
 
 // Sirve para solicitar, aceptar, rechazar y entregar. Gson no envía los campos null.
