@@ -1,11 +1,10 @@
 package com.reeloop.app.presentation.screens.escanearqr
 
-import com.reeloop.app.domain.model.Objeto
+import com.reeloop.app.domain.model.Acuerdo
 
 data class EscanearQrUiState(
-    val pendientes: List<Objeto> = emptyList(),
+    val pendientes: List<Acuerdo> = emptyList(),
     val idSeleccionado: String = "",
-    val codigo: String = "",
     val error: String = "",
     val estaCargando: Boolean = false,
     val cargaFinalizada: Boolean = false,

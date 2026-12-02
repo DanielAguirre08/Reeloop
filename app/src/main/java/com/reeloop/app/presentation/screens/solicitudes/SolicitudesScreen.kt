@@ -104,15 +104,15 @@ fun SolicitudesScreen(
                 )
             }
         } else {
-            items(solicitudes, key = { it.id }) { objeto ->
+            items(solicitudes, key = { it.id }) { acuerdo ->
                 TarjetaSolicitud(
-                    objeto = objeto,
+                    acuerdo = acuerdo,
                     esRecibida = recibidas,
-                    enProceso = state.idEnProceso == objeto.id,
-                    onAceptar = { viewModel.aceptar(objeto.id) },
-                    onRechazar = { viewModel.rechazar(objeto.id) },
-                    onVerQr = { onVerQr(objeto.id) },
-                    onConfirmarEntrega = { onConfirmarEntrega(objeto.id) }
+                    enProceso = state.idEnProceso == acuerdo.id,
+                    onAceptar = { viewModel.aceptar(acuerdo.id) },
+                    onRechazar = { viewModel.rechazar(acuerdo.id) },
+                    onVerQr = { onVerQr(acuerdo.id) },
+                    onConfirmarEntrega = { onConfirmarEntrega(acuerdo.id) }
                 )
             }
         }
