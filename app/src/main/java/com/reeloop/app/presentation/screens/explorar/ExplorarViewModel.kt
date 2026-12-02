@@ -33,9 +33,7 @@ class ExplorarViewModel @Inject constructor(
                     val yo = sesion.usuario.value?.id.orEmpty()
                     // Solo lo que se puede pedir: disponible y que no sea mío.
                     val visibles = lista.filter {
-                        it.estado == Opciones.DISPONIBLE &&
-                            it.propietarioId != yo &&
-                            it.modalidad in Opciones.modalidades
+                        it.estado == Opciones.DISPONIBLE && it.propietarioId != yo
                     }
                     _uiState.update { it.copy(objetos = visibles, estaCargando = false) }
                 }

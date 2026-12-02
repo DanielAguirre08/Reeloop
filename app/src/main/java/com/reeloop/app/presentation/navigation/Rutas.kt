@@ -24,14 +24,7 @@ object Rutas {
 
     val sinBarras = listOf(LOGIN, REGISTRO)
 
-    val sinBarraInferior = listOf(
-        DETALLE,
-        MIS_OBJETOS,
-        SOLICITUDES,
-        CODIGO_QR,
-        ESCANEAR_QR,
-        PASAPORTE
-    )
+    val sinBarraInferior = listOf(CODIGO_QR, ESCANEAR_QR)
 
     val conFlechaAtras = listOf(DETALLE, MIS_OBJETOS, SOLICITUDES, CODIGO_QR, ESCANEAR_QR, PASAPORTE)
 
@@ -52,7 +45,9 @@ object Rutas {
 
     fun pestanaDe(ruta: String?): String? = when (ruta) {
         DETALLE -> EXPLORAR
+        MIS_OBJETOS -> PUBLICAR
         PASAPORTE -> IMPACTO
+        SOLICITUDES -> PERFIL
         else -> ruta
     }
 }

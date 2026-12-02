@@ -33,8 +33,9 @@ fun AppNavigation(navController: NavHostController, sesion: SesionRepository) {
     // Ir a una pestaña de la barra inferior sin apilar pantallas repetidas
     val irAPestana: (String) -> Unit = { destino ->
         navController.navigate(destino) {
-            popUpTo(Rutas.INICIO)
+            popUpTo(Rutas.INICIO) { saveState = true }
             launchSingleTop = true
+            restoreState = true
         }
     }
 
@@ -108,7 +109,7 @@ fun AppNavigation(navController: NavHostController, sesion: SesionRepository) {
         }
         composable(Rutas.SOLICITUDES) {
             SolicitudesScreen(
-                onVerQr = { irAPestana(Rutas.PERFIL) },
+                onVerQr = { id -> navController.navigate(Rutas.codigoQr(id)) },
                 onConfirmarEntrega = { id -> navController.navigate(Rutas.escanearQr(id)) }
             )
         }

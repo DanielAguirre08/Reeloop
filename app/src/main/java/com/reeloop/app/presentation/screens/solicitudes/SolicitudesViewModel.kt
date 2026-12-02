@@ -2,11 +2,12 @@ package com.reeloop.app.presentation.screens.solicitudes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.reeloop.app.domain.model.Acuerdo
+import com.reeloop.app.domain.model.Objeto
+import com.reeloop.app.domain.model.Opciones
 import com.reeloop.app.domain.repository.SesionRepository
-import com.reeloop.app.domain.usecase.AceptarAcuerdoUseCase
-import com.reeloop.app.domain.usecase.GetAcuerdosUseCase
-import com.reeloop.app.domain.usecase.RechazarAcuerdoUseCase
+import com.reeloop.app.domain.usecase.AceptarSolicitudUseCase
+import com.reeloop.app.domain.usecase.GetObjetosUseCase
+import com.reeloop.app.domain.usecase.RechazarSolicitudUseCase
 import com.reeloop.app.presentation.common.SnackbarTipo
 import com.reeloop.app.presentation.event.UiEvent
 import com.reeloop.app.presentation.event.UiEventBus
@@ -19,49 +20,88 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SolicitudesViewModel @Inject constructor(
-    private val getAcuerdos: GetAcuerdosUseCase,
-    private val aceptarAcuerdo: AceptarAcuerdoUseCase,
-    private val rechazarAcuerdo: RechazarAcuerdoUseCase,
-    private val sesion: SesionRepository,
-    private val eventos: UiEventBus
+    private val getObjetosUseCase: GetObjetosUseCase,
+    private val aceptarSolicitudUseCase: AceptarSolicitudUseCase,
+    private val rechazarSolicitudUseCase: RechazarSolicitudUseCase,
+    private val sesionRepository: SesionRepository,
+    private val eventBus: UiEventBus
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SolicitudesUiState())
     val uiState = _uiState.asStateFlow()
 
-    fun cambiarPestana(valor: String) = _uiState.update { it.copy(pestana = valor) }
-    fun cargarSolicitudes() { viewModelScope.launch { cargar(true) } }
-    fun aceptar(id: String) = ejecutar(id, "Solicitud aceptada") { aceptarAcuerdo(id) }
-    fun rechazar(id: String) = ejecutar(id, "Solicitud rechazada") { rechazarAcuerdo(id) }
+    fun cambiarPestana(pestana: String) {
+        if (pestana == SolicitudesUiState.RECIBIDAS || pestana == SolicitudesUiState.ENVIADAS) {
+            _uiState.update { it.copy(pestana = pestana) }
+        }
+    }
 
-    private fun ejecutar(id: String, mensaje: String, accion: suspend () -> Result<Acuerdo>) {
-        if (_uiState.value.idEnProceso.isNotBlank()) return
+    fun cargarSolicitudes() {
+        viewModelScope.launch { cargarInterno(mostrarCarga = true) }
+    }
+
+    fun aceptar(id: String) {
+        ejecutarAccion(id, "Solicitud aceptada") { aceptarSolicitudUseCase(id) }
+    }
+
+    fun rechazar(id: String) {
+        ejecutarAccion(id, "Solicitud rechazada") { rechazarSolicitudUseCase(id) }
+    }
+
+    private fun ejecutarAccion(
+        id: String,
+        mensajeExito: String,
+        accion: suspend () -> Result<Objeto>
+    ) {
+        if (_uiState.value.idEnProceso.isNotEmpty()) return
         viewModelScope.launch {
             _uiState.update { it.copy(idEnProceso = id) }
-            accion().onSuccess {
-                eventos.lanzarEvento(UiEvent.MostrarSnackbar(mensaje, SnackbarTipo.SUCCESS))
-                cargar(false)
-            }.onFailure { throwable ->
-                _uiState.update { it.copy(idEnProceso = "") }
-                mostrarError(throwable.message ?: "No se pudo completar la acción")
-            }
+            accion()
+                .onSuccess {
+                    eventBus.lanzarEvento(UiEvent.MostrarSnackbar(mensajeExito, SnackbarTipo.SUCCESS))
+                    cargarInterno(mostrarCarga = false)
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(idEnProceso = "") }
+                    mostrarError(error)
+                }
         }
     }
 
-    private suspend fun cargar(mostrarCarga: Boolean) {
+    private suspend fun cargarInterno(mostrarCarga: Boolean) {
         if (mostrarCarga) _uiState.update { it.copy(estaCargando = true) }
-        val usuarioId = sesion.usuario.value?.id.orEmpty()
-        getAcuerdos().onSuccess { acuerdos ->
-            val activos = setOf(Acuerdo.PENDIENTE, Acuerdo.ACEPTADO)
-            _uiState.update { actual -> actual.copy(
-                recibidas = acuerdos.filter { it.propietarioId == usuarioId && it.estado in activos }.sortedByDescending { it.fechaCreado },
-                enviadas = acuerdos.filter { it.solicitanteId == usuarioId && it.estado in activos }.sortedByDescending { it.fechaCreado },
-                estaCargando = false, idEnProceso = ""
-            ) }
-        }.onFailure { throwable ->
-            _uiState.update { it.copy(estaCargando = false, idEnProceso = "") }
-            mostrarError(throwable.message ?: "No se pudieron cargar las solicitudes")
-        }
+        val usuarioId = sesionRepository.usuario.value?.id.orEmpty()
+        getObjetosUseCase()
+            .onSuccess { objetos ->
+                val activos = setOf(Opciones.SOLICITADO, Opciones.ACEPTADO)
+                _uiState.update { actual ->
+                    actual.copy(
+                        recibidas = objetos.filtrarSolicitudes {
+                            it.propietarioId == usuarioId && it.estado in activos
+                        },
+                        enviadas = objetos.filtrarSolicitudes {
+                            it.solicitanteId == usuarioId && it.estado in activos
+                        },
+                        estaCargando = false,
+                        idEnProceso = ""
+                    )
+                }
+            }
+            .onFailure { error ->
+                _uiState.update { it.copy(estaCargando = false, idEnProceso = "") }
+                mostrarError(error)
+            }
     }
 
-    private suspend fun mostrarError(mensaje: String) = eventos.lanzarEvento(UiEvent.MostrarSnackbar(mensaje, SnackbarTipo.ERROR))
+    private fun List<Objeto>.filtrarSolicitudes(
+        condicion: (Objeto) -> Boolean
+    ): List<Objeto> = filter(condicion).sortedByDescending { it.fechaSolicitado }
+
+    private suspend fun mostrarError(error: Throwable) {
+        eventBus.lanzarEvento(
+            UiEvent.MostrarSnackbar(
+                error.message ?: "No se pudieron cargar las solicitudes",
+                SnackbarTipo.ERROR
+            )
+        )
+    }
 }
