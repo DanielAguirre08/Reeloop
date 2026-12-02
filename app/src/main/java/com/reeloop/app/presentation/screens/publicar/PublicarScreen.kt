@@ -1,7 +1,11 @@
 package com.reeloop.app.presentation.screens.publicar
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,8 +27,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -39,6 +45,9 @@ import com.reeloop.app.ui.theme.Rojo
 import com.reeloop.app.ui.theme.TextoOscuro
 import com.reeloop.app.ui.theme.VerdeClaro
 import com.reeloop.app.ui.theme.VerdePrincipal
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun PublicarScreen(
@@ -46,6 +55,19 @@ fun PublicarScreen(
     viewModel: PublicarViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val selectorImagen = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) scope.launch {
+            val mime = context.contentResolver.getType(uri).orEmpty()
+            val bytes = withContext(Dispatchers.IO) {
+                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            }
+            if (bytes != null) viewModel.onImagenSeleccionada(uri.lastPathSegment ?: "objeto.jpg", mime, bytes)
+        }
+    }
 
     // Cuando el ViewModel marca publicado = true, la pantalla navega.
     LaunchedEffect(uiState.publicado) {
@@ -59,7 +81,12 @@ fun PublicarScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        ZonaFoto()
+        ZonaFoto(
+            nombreImagen = uiState.nombreImagen,
+            onClick = {
+                selectorImagen.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
+        )
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             CampoTexto(
@@ -112,6 +139,19 @@ fun PublicarScreen(
             }
         }
 
+        CampoTexto(
+            valor = uiState.telefonoContacto,
+            onCambio = viewModel::onTelefonoChange,
+            etiqueta = "Celular de contacto",
+            teclado = KeyboardType.Phone
+        )
+        CampoSelector(
+            valor = uiState.distrito,
+            opciones = Opciones.distritosLima,
+            etiqueta = "Distrito de entrega",
+            onSeleccion = viewModel::onDistritoChange
+        )
+
         if (uiState.error.isNotEmpty()) {
             Text(uiState.error, color = Rojo)
         }
@@ -124,9 +164,8 @@ fun PublicarScreen(
     }
 }
 
-// Solo diseño: las fotos están fuera del alcance del proyecto.
 @Composable
-private fun ZonaFoto() {
+private fun ZonaFoto(nombreImagen: String, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -134,6 +173,7 @@ private fun ZonaFoto() {
             .height(150.dp)
             .background(VerdeClaro.copy(alpha = 0.4f), RoundedCornerShape(20.dp))
             .border(1.dp, Borde, RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -145,7 +185,12 @@ private fun ZonaFoto() {
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, tint = VerdePrincipal)
             }
-            Text("Añadir fotografía", color = VerdePrincipal, fontWeight = FontWeight.SemiBold)
+            Text(
+                if (nombreImagen.isBlank()) "Añadir fotografía" else "Imagen seleccionada",
+                color = VerdePrincipal,
+                fontWeight = FontWeight.SemiBold
+            )
+            if (nombreImagen.isNotBlank()) Text(nombreImagen.takeLast(36), color = TextoOscuro)
         }
     }
 }
