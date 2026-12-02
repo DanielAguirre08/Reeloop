@@ -19,9 +19,7 @@ class PublicarObjetoUseCase @Inject constructor(
         peso: Double?,
         modalidad: String,
         telefonoContacto: String = "999999999",
-        distrito: String = Opciones.distritosLima.first(),
-        imagenKey: String = "",
-        imagenUrl: String = ""
+        distrito: String = Opciones.distritosLima.first()
     ): Result<Objeto> {
         val usuario = sesion.usuarioActual().getOrElse { return Result.failure(it) }
         val error = when {
@@ -48,9 +46,7 @@ class PublicarObjetoUseCase @Inject constructor(
                 propietarioId = usuario.id,
                 propietarioNombre = usuario.nombre,
                 telefonoContacto = telefonoContacto,
-                distrito = distrito,
-                imagenKey = imagenKey,
-                imagenUrl = imagenUrl
+                distrito = distrito
             )
         )
     }

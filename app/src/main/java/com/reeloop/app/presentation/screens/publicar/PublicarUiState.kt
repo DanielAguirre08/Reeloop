@@ -11,7 +11,6 @@ data class PublicarUiState(
     val modalidad: String = Opciones.DONACION,
     val telefonoContacto: String = "",
     val distrito: String = Opciones.distritosLima.first(),
-    val nombreImagen: String = "",
     val error: String = "",
     val estaCargando: Boolean = false,
     val publicado: Boolean = false

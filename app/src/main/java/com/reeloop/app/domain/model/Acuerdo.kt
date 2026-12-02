@@ -26,4 +26,3 @@ data class Acuerdo(
 }
 
 data class QrUsuario(val textoQr: String)
-data class ImagenSubida(val imagenKey: String, val imagenUrl: String)

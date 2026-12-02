@@ -15,8 +15,6 @@ data class Objeto(
     val propietarioNombre: String = "",
     val telefonoContacto: String = "",
     val distrito: String = "",
-    val imagenKey: String = "",
-    val imagenUrl: String = "",
     val solicitanteId: String = "",
     val solicitanteNombre: String = "",
     val codigoEntrega: String = "",     // solo llega con valor al propietario

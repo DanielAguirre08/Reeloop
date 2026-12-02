@@ -6,13 +6,11 @@ import com.reeloop.app.data.local.SesionRepositoryImpl
 import com.reeloop.app.data.repository.AuthRepositoryImpl
 import com.reeloop.app.data.repository.ObjetoRepositoryImpl
 import com.reeloop.app.data.repository.AcuerdoRepositoryImpl
-import com.reeloop.app.data.repository.ImagenRepositoryImpl
 import com.reeloop.app.data.repository.QrRepositoryImpl
 import com.reeloop.app.domain.repository.AuthRepository
 import com.reeloop.app.domain.repository.ObjetoRepository
 import com.reeloop.app.domain.repository.SesionRepository
 import com.reeloop.app.domain.repository.AcuerdoRepository
-import com.reeloop.app.domain.repository.ImagenRepository
 import com.reeloop.app.domain.repository.QrRepository
 import dagger.Lazy
 import dagger.Module
@@ -39,5 +37,4 @@ object RepositoryModule {
 
     @Provides @Singleton fun provideAcuerdoRepository(impl: AcuerdoRepositoryImpl): AcuerdoRepository = impl
     @Provides @Singleton fun provideQrRepository(impl: QrRepositoryImpl): QrRepository = impl
-    @Provides @Singleton fun provideImagenRepository(impl: ImagenRepositoryImpl): ImagenRepository = impl
 }

@@ -1,15 +1,15 @@
-# ReLoop · Plan AWS para intercambio, QR único e imágenes
+# ReLoop · Plan AWS para intercambio y QR único
 
 Este documento define el contrato que debe desplegarse en AWS para que la
 aplicación Android implemente únicamente **Donación** e **Intercambio**, use un
-QR personal estático y único sin códigos numéricos, permita elegir un objeto ofrecido,
-guarde teléfono/distrito de coordinación y suba fotografías a S3.
+QR personal estático y único sin códigos numéricos, permita elegir un objeto ofrecido
+y guarde teléfono/distrito de coordinación.
 
 ## 1. Flujo funcional
 
 ### Donación
 
-1. El propietario publica un objeto con fotografía, teléfono y distrito.
+1. El propietario publica un objeto con teléfono y distrito.
 2. Otro usuario crea una solicitud sin ofrecer un objeto.
 3. El propietario acepta o rechaza.
 4. Si acepta, ambos coordinan la entrega.
@@ -31,9 +31,7 @@ guarde teléfono/distrito de coordinación y suba fotografías a S3.
 
 ```text
 Android
-  ├─ Retrofit ── API Gateway ── Lambda ── DynamoDB
-  ├─ Photo Picker
-  └─ PUT con URL prefirmada ────────────── S3 privado
+  └─ Retrofit ── API Gateway ── Lambda ── DynamoDB
 ```
 
 Recursos:
@@ -42,11 +40,9 @@ Recursos:
 - Lambda `reloop_auth`.
 - Lambda `reloop_objetos`.
 - Lambda `reloop_acuerdos`.
-- Lambda `reloop_imagenes`.
 - DynamoDB `reloop_usuarios`.
 - DynamoDB `reloop_objetos`.
 - DynamoDB `reloop_acuerdos`.
-- S3 privado `reloop-imagenes`.
 
 En `reloop_usuarios` se agrega `qrToken` (String UUID). Se genera una sola vez
 al registrar al usuario o en la primera consulta del QR. Debe existir un GSI
@@ -62,8 +58,6 @@ Campos nuevos:
 |---|---|---|
 | `telefonoContacto` | String | nueve dígitos y empieza con 9 |
 | `distrito` | String | valor del catálogo cerrado de Lima |
-| `imagenKey` | String | ruta privada del archivo en S3 |
-| `imagenUrl` | String | URL temporal de lectura; no se persiste si expira |
 
 `modalidad` solo acepta `Donación` o `Intercambio`. Los registros antiguos de
 Préstamo pueden leerse para compatibilidad, pero no se permiten publicaciones
@@ -77,7 +71,6 @@ Validaciones:
 ```text
 telefonoContacto: ^9\d{8}$
 distrito: pertenece a DISTRITOS_LIMA
-imagenKey: empieza con objetos/<propietarioId>/
 ```
 
 ## 4. Tabla `reloop_acuerdos`
@@ -167,52 +160,21 @@ Ejemplo de confirmación:
 Se elimina del contrato nuevo `codigoEntrega` y la confirmación manual de seis
 dígitos.
 
-## 6. Imágenes con S3
+## 6. Imágenes fuera del alcance actual
 
-El bucket permanece privado y con Block Public Access activado. Android nunca
-recibe claves AWS.
+Actualmente la publicación de imágenes no está implementada. La pantalla
+Publicar conserva únicamente el bloque visual “Añadir fotografía”. Este bloque:
 
-Ruta:
+- no abre la galería;
+- no guarda una URI;
+- no sube archivos a AWS;
+- no agrega `imagenUrl` a `Objeto`, `ObjetoDto` ni `PublicarRequestDto`;
+- no guarda referencias de imágenes en DynamoDB;
+- no integra S3 ni Coil.
 
-```text
-POST /imagenes/presign
-```
-
-Solicitud:
-
-```json
-{
-  "usuarioId": "uuid",
-  "nombreArchivo": "foto.jpg",
-  "contentType": "image/jpeg",
-  "tamanoBytes": 1250000
-}
-```
-
-Respuesta:
-
-```json
-{
-  "uploadUrl": "https://s3...firma...",
-  "imagenKey": "objetos/usuario/uuid.jpg",
-  "imagenUrl": "https://s3...lectura-temporal..."
-}
-```
-
-Flujo:
-
-1. Android usa Photo Picker.
-2. Valida JPG, PNG o WebP y máximo 5 MB.
-3. Solicita URL prefirmada válida cinco minutos.
-4. Sube con `PUT` directamente a S3.
-5. Publica el objeto enviando `imagenKey`.
-6. Lambda devuelve una URL temporal de lectura en cada consulta.
-
-Permisos mínimos de Lambda:
-
-- `s3:PutObject` sobre `arn:aws:s3:::reloop-imagenes/objetos/*`.
-- `s3:GetObject` para generar enlaces de lectura.
-- Sin acceso público al bucket.
+Si se implementa en el futuro, deberá utilizar Photo Picker, compresión,
+una Lambda que genere una URL prefirmada, un bucket S3 privado y Coil para
+mostrar la imagen. Nunca se deben guardar claves AWS dentro de Android.
 
 ## 7. Rutas del contrato nuevo
 
@@ -232,7 +194,6 @@ POST   /acuerdos/{id}/rechazar
 POST   /acuerdos/{id}/confirmar
 
 GET    /usuarios/{id}/qr
-POST   /imagenes/presign
 ```
 
 Contratos que ya consume Android:
@@ -281,20 +242,17 @@ Además:
 
 - validar permisos nuevamente en Lambda; no confiar en botones ocultos;
 - ocultar teléfono a usuarios ajenos;
-- limitar tamaño y MIME antes de firmar una subida;
 - usar operaciones condicionales para impedir dos solicitudes simultáneas;
 - registrar errores en CloudWatch sin imprimir tokens ni teléfonos;
-- mantener las tablas, Lambda y S3 en `us-east-1`;
+- mantener las tablas y Lambda en `us-east-1`;
 - usar `LabRole` en AWS Academy con permisos mínimos disponibles.
 
 ## 9. Orden de despliegue
 
 1. Crear `reloop_acuerdos` y sus índices.
-2. Crear el bucket privado y permisos.
-3. Actualizar `reloop_objetos` y validaciones.
-4. Desplegar Lambda de imágenes y probar la subida.
-5. Desplegar Lambda de acuerdos.
-6. Agregar `qrToken` a usuarios y desplegar la validación del QR.
-7. Crear rutas en API Gateway.
-8. Probar con Postman: Donación completa e Intercambio completo.
-9. Recién después probar desde Android.
+2. Actualizar `reloop_objetos` y validaciones.
+3. Desplegar Lambda de acuerdos.
+4. Agregar `qrToken` a usuarios y desplegar la validación del QR.
+5. Crear rutas en API Gateway.
+6. Probar con Postman: Donación completa e Intercambio completo.
+7. Recién después probar desde Android.
