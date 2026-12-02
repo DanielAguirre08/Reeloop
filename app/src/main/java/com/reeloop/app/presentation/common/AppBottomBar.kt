@@ -21,7 +21,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.reeloop.app.navigation.Rutas
 import com.reeloop.app.ui.theme.TextoGris
 import com.reeloop.app.ui.theme.VerdePrincipal
-import org.w3c.dom.Text
 
 private data class ItemBarra(val ruta: String, val titulo: String, val icono: ImageVector)
 
@@ -38,6 +37,7 @@ fun AppBottomBar(navController: NavHostController) {
     val entrada by navController.currentBackStackEntryAsState()
     val ruta = entrada?.destination?.route
     if (ruta == null || ruta in Rutas.sinBarras || ruta in Rutas.sinBarraInferior) return
+    val compacta = esPantallaCompacta()
 
     NavigationBar(containerColor = Color.White) {
         items.forEach { item ->
@@ -51,6 +51,7 @@ fun AppBottomBar(navController: NavHostController) {
                 },
                 icon = { Icon(item.icono, contentDescription = item.titulo) },
                 label = { Text(item.titulo) },
+                alwaysShowLabel = !compacta,
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = Color.White,
                     selectedTextColor = VerdePrincipal,

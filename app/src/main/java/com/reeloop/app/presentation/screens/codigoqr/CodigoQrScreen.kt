@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -83,7 +85,12 @@ private fun QrActivo(textoQr: String, codigo: String) {
     }
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier.size(270.dp).background(Color.White, RoundedCornerShape(28.dp)).padding(18.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .widthIn(max = 270.dp)
+            .aspectRatio(1f)
+            .background(Color.White, RoundedCornerShape(28.dp))
+            .padding(18.dp)
     ) {
         Image(bitmap = qr, contentDescription = "Código QR de entrega", modifier = Modifier.fillMaxSize())
     }

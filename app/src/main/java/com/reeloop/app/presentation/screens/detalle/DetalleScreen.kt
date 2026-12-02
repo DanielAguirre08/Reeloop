@@ -26,6 +26,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.reeloop.app.domain.model.Opciones
 import com.reeloop.app.presentation.common.BotonPrincipal
 import com.reeloop.app.presentation.common.BotonSecundario
+import com.reeloop.app.presentation.common.esPantallaCompacta
 import com.reeloop.app.ui.theme.Rojo
 import com.reeloop.app.ui.theme.TextoGris
 import com.reeloop.app.ui.theme.VerdePrincipal
@@ -38,6 +39,7 @@ fun DetalleScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var mostrarDialogo by remember { mutableStateOf(false) }
+    val compacta = esPantallaCompacta()
 
     // Se ejecuta cada vez que entro a la pantalla
     LaunchedEffect(Unit) { viewModel.cargar() }
@@ -75,7 +77,25 @@ fun DetalleScreen(
     ) {
         InfoObjeto(objeto = objeto, disponible = disponible)
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (compacta) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            BotonSecundario(
+                texto = "Ver pasaporte",
+                onClick = { onPasaporte(objeto.id) }
+            )
+            when {
+                !uiState.esMio && disponible -> BotonPrincipal(
+                    texto = "Solicitar objeto",
+                    onClick = viewModel::solicitar,
+                    habilitado = !uiState.enviando
+                )
+                !uiState.esMio -> BotonPrincipal("Ya solicitado", {}, habilitado = false)
+                disponible -> BotonPrincipal(
+                    texto = "Eliminar publicación",
+                    onClick = { mostrarDialogo = true },
+                    habilitado = !uiState.enviando
+                )
+            }
+        } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BotonSecundario(
                 texto = "Ver pasaporte",
                 onClick = { onPasaporte(objeto.id) },
