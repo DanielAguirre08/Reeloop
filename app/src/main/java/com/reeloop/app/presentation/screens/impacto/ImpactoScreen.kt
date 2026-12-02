@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.reeloop.app.presentation.common.CargandoContenido
 import com.reeloop.app.presentation.common.ErrorAlCargar
 import com.reeloop.app.presentation.common.TarjetaMetrica
+import com.reeloop.app.presentation.common.esPantallaCompacta
 import com.reeloop.app.ui.theme.TextoOscuro
 import com.reeloop.app.ui.theme.VerdeClaro
 import com.reeloop.app.ui.theme.VerdeOscuro
@@ -32,6 +33,7 @@ import com.reeloop.app.ui.theme.VerdeOscuro
 @Composable
 fun ImpactoScreen(viewModel: ImpactoViewModel = hiltViewModel()) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
+    val compacta = esPantallaCompacta()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar() }
 
     val error = estado.error
@@ -63,13 +65,19 @@ fun ImpactoScreen(viewModel: ImpactoViewModel = hiltViewModel()) {
             }
         } else {
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (compacta) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TarjetaMetrica(resumen.reutilizados.toString(), "Reutilizados", Modifier.fillMaxWidth())
+                    TarjetaMetrica(resumen.donaciones.toString(), "Donaciones", Modifier.fillMaxWidth())
+                } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     TarjetaMetrica(resumen.reutilizados.toString(), "Reutilizados", Modifier.weight(1f))
                     TarjetaMetrica(resumen.donaciones.toString(), "Donaciones", Modifier.weight(1f))
                 }
             }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (compacta) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TarjetaMetrica(resumen.prestamos.toString(), "Préstamos", Modifier.fillMaxWidth())
+                    TarjetaMetrica(resumen.intercambios.toString(), "Intercambios", Modifier.fillMaxWidth())
+                } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     TarjetaMetrica(resumen.prestamos.toString(), "Préstamos", Modifier.weight(1f))
                     TarjetaMetrica(resumen.intercambios.toString(), "Intercambios", Modifier.weight(1f))
                 }

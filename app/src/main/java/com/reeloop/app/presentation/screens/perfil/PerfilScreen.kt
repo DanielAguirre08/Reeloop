@@ -43,6 +43,7 @@ import com.reeloop.app.presentation.common.AccesoRapido
 import com.reeloop.app.presentation.common.CargandoContenido
 import com.reeloop.app.presentation.common.ErrorAlCargar
 import com.reeloop.app.presentation.common.TarjetaMetrica
+import com.reeloop.app.presentation.common.esPantallaCompacta
 import com.reeloop.app.ui.theme.Rojo
 import com.reeloop.app.ui.theme.TextoGris
 import com.reeloop.app.ui.theme.TextoOscuro
@@ -57,6 +58,7 @@ fun PerfilScreen(
     viewModel: PerfilViewModel = hiltViewModel()
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
+    val compacta = esPantallaCompacta()
     var confirmarCierre by rememberSaveable { mutableStateOf(false) }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar() }
@@ -77,7 +79,10 @@ fun PerfilScreen(
             estado.estaCargando -> item { CargandoContenido() }
             error != null -> item { ErrorAlCargar(error, viewModel::cargar) }
             usuario != null -> item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (compacta) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TarjetaMetrica(estado.resumen.reutilizados.toString(), "Reutilizados", Modifier.fillMaxWidth())
+                    TarjetaMetrica("%.1f".format(estado.resumen.kgEvitados), "kg evitados", Modifier.fillMaxWidth())
+                } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     TarjetaMetrica(estado.resumen.reutilizados.toString(), "Reutilizados", Modifier.weight(1f))
                     TarjetaMetrica("%.1f".format(estado.resumen.kgEvitados), "kg evitados", Modifier.weight(1f))
                 }

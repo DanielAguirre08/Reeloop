@@ -30,6 +30,7 @@ import com.reeloop.app.presentation.common.BotonPrincipal
 import com.reeloop.app.presentation.common.BotonSecundario
 import com.reeloop.app.presentation.common.Etiqueta
 import com.reeloop.app.presentation.common.colorCategoria
+import com.reeloop.app.presentation.common.esPantallaCompacta
 import com.reeloop.app.ui.theme.Borde
 import com.reeloop.app.ui.theme.TextoGris
 import com.reeloop.app.ui.theme.TextoOscuro
@@ -141,9 +142,18 @@ private fun AccionesSolicitud(
         return
     }
     when {
-        esRecibida && pendiente -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BotonSecundario("Rechazar", onRechazar, Modifier.weight(1f))
-            BotonPrincipal("Aceptar", onAceptar, Modifier.weight(1f))
+        esRecibida && pendiente -> {
+            if (esPantallaCompacta()) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BotonPrincipal("Aceptar", onAceptar)
+                    BotonSecundario("Rechazar", onRechazar)
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    BotonSecundario("Rechazar", onRechazar, Modifier.weight(1f))
+                    BotonPrincipal("Aceptar", onAceptar, Modifier.weight(1f))
+                }
+            }
         }
         esRecibida -> BotonPrincipal("Ver código QR", onVerQr)
         pendiente -> Text(

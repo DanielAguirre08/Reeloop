@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.reeloop.app.presentation.common.AccesoRapido
 import com.reeloop.app.presentation.common.BotonPrincipal
 import com.reeloop.app.presentation.common.BotonSecundario
+import com.reeloop.app.presentation.common.esPantallaCompacta
 import com.reeloop.app.presentation.common.CargandoContenido
 import com.reeloop.app.presentation.common.ErrorAlCargar
 import com.reeloop.app.ui.theme.TextoGris
@@ -46,6 +47,7 @@ fun InicioScreen(
     viewModel: InicioViewModel = hiltViewModel()
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
+    val compacta = esPantallaCompacta()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar() }
 
     val error = estado.error
@@ -85,9 +87,16 @@ fun InicioScreen(
             }
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BotonPrincipal("Tengo un objeto", onPublicar, Modifier.weight(1f))
-                BotonSecundario("Necesito uno", onExplorar, Modifier.weight(1f))
+            if (compacta) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BotonPrincipal("Tengo un objeto", onPublicar)
+                    BotonSecundario("Necesito uno", onExplorar)
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BotonPrincipal("Tengo un objeto", onPublicar, Modifier.weight(1f))
+                    BotonSecundario("Necesito uno", onExplorar, Modifier.weight(1f))
+                }
             }
         }
         item {
