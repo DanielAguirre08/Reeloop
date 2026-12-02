@@ -63,7 +63,7 @@ fun EscanearQrScreen(
     ) {
         Text("Confirmar entrega", fontSize = 27.sp, fontWeight = FontWeight.Bold, color = TextoOscuro)
         Text(
-            "Selecciona el acuerdo y escanea el QR único que muestra el propietario.",
+            "Selecciona el acuerdo y escanea el QR dinámico que muestra el propietario.",
             color = TextoGris,
             textAlign = TextAlign.Center
         )

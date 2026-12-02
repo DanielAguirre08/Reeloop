@@ -1,7 +1,7 @@
 package com.reeloop.app.domain.repository
 
-import com.reeloop.app.domain.model.QrUsuario
+import com.reeloop.app.domain.model.QrDinamico
 
 interface QrRepository {
-    suspend fun obtener(usuarioId: String): Result<QrUsuario>
+    suspend fun obtener(usuarioId: String): Result<QrDinamico>
 }
