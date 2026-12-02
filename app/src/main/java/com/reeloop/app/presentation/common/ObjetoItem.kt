@@ -55,19 +55,7 @@ fun ObjetoItem(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(72.dp)
-                .background(colorCategoria(objeto.categoria), RoundedCornerShape(16.dp))
-        ) {
-            Text(
-                text = objeto.nombre.take(1).uppercase(),
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextoOscuro
-            )
-        }
+        ImagenObjeto(objeto, Modifier.size(72.dp))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(objeto.nombre, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextoOscuro)
             Text("${objeto.categoria} · ${objeto.conservacion}", fontSize = 14.sp, color = TextoGris)
