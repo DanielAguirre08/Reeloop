@@ -94,8 +94,8 @@ fun PerfilScreen(
                 ) {
                     Text("Mi QR de confirmación", fontWeight = FontWeight.Bold, color = TextoOscuro)
                     if (estado.qrTexto.isNotBlank()) {
-                        Image(generarQr(estado.qrTexto), contentDescription = "QR único del usuario", modifier = Modifier.size(190.dp))
-                        Text("Este QR es único para tu cuenta y no cambia.", color = TextoGris, textAlign = TextAlign.Center)
+                        Image(generarQr(estado.qrTexto), contentDescription = "QR dinámico del usuario", modifier = Modifier.size(190.dp))
+                        Text("Este QR cambia automáticamente y no usa códigos numéricos.", color = TextoGris, textAlign = TextAlign.Center)
                     } else {
                         Text(estado.qrError.ifBlank { "Generando QR seguro..." }, color = TextoGris, textAlign = TextAlign.Center)
                     }

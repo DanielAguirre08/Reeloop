@@ -1,8 +1,8 @@
-# ReLoop · Plan AWS para intercambio, QR único e imágenes
+# ReLoop · Plan AWS para intercambio, QR dinámico e imágenes
 
 Este documento define el contrato que debe desplegarse en AWS para que la
 aplicación Android implemente únicamente **Donación** e **Intercambio**, use un
-QR personal estático y único sin códigos numéricos, permita elegir un objeto ofrecido,
+QR personal dinámico sin códigos numéricos, permita elegir un objeto ofrecido,
 guarde teléfono/distrito de coordinación y suba fotografías a S3.
 
 ## 1. Flujo funcional
@@ -13,7 +13,7 @@ guarde teléfono/distrito de coordinación y suba fotografías a S3.
 2. Otro usuario crea una solicitud sin ofrecer un objeto.
 3. El propietario acepta o rechaza.
 4. Si acepta, ambos coordinan la entrega.
-5. El propietario muestra su QR único desde Perfil.
+5. El propietario muestra su QR dinámico desde Perfil.
 6. El solicitante selecciona el acuerdo y escanea el QR.
 7. AWS valida el token y marca el acuerdo y el objeto como completados.
 
@@ -24,7 +24,7 @@ guarde teléfono/distrito de coordinación y suba fotografías a S3.
 3. AWS crea un acuerdo que enlaza el objeto solicitado y el ofrecido.
 4. El propietario ve el objeto ofrecido y acepta o rechaza.
 5. Al aceptar, ambos objetos quedan reservados en una transacción atómica.
-6. El propietario muestra su QR único y el solicitante lo escanea.
+6. El propietario muestra su QR dinámico y el solicitante lo escanea.
 7. AWS completa el acuerdo y marca ambos objetos como entregados.
 
 ## 2. Arquitectura
@@ -47,10 +47,7 @@ Recursos:
 - DynamoDB `reloop_objetos`.
 - DynamoDB `reloop_acuerdos`.
 - S3 privado `reloop-imagenes`.
-
-En `reloop_usuarios` se agrega `qrToken` (String UUID). Se genera una sola vez
-al registrar al usuario o en la primera consulta del QR. Debe existir un GSI
-`qrToken-index` para encontrar al propietario durante la confirmación.
+- Secreto HMAC para QR en AWS Secrets Manager o variable cifrada de Lambda.
 
 ## 3. Tabla `reloop_objetos`
 
@@ -120,38 +117,33 @@ Reglas:
 - Rechazar libera ambos objetos.
 - Confirmar solo funciona en estado Aceptado.
 
-## 5. QR personal estático y único
+## 5. QR personal dinámico
 
-No se usan códigos numéricos. Cada usuario tiene un UUID aleatorio, permanente
-y diferente al ID de inicio de sesión. Android solo representa ese valor como QR.
+No se usan códigos numéricos. Cada usuario puede mostrar en Perfil un token QR
+firmado y de corta duración.
 
 Formato:
 
 ```text
-reloop:user:<qrToken>
+reloop:user:<usuarioId>:<expiracion>:<nonce>:<firma>
 ```
 
-`qrToken` se genera con UUID v4 y se guarda en `reloop_usuarios`. No es una
-contraseña ni autoriza por sí solo ninguna operación.
+La firma se calcula en Lambda con HMAC-SHA256. El secreto nunca se incluye en
+Android ni en DynamoDB.
 
 Comportamiento:
 
-- el token se crea una sola vez y no expira;
-- Android lo solicita una vez al abrir Perfil;
+- duración recomendada: 60 segundos;
+- Android solicita uno nuevo antes de vencer;
 - el propietario/donante muestra su QR;
 - el solicitante selecciona un acuerdo Aceptado y escanea;
-- Lambda comprueba que el token pertenece al propietario del acuerdo;
-- también comprueba que quien confirma es el solicitante y que el acuerdo está Aceptado;
-- la transición atómica a Completado impide confirmar dos veces el mismo acuerdo.
-
-Aunque alguien guarde una captura del QR, no puede confirmar un acuerdo ajeno:
-AWS vuelve a comprobar los participantes y el estado. El QR nunca se usa como
-credencial de inicio de sesión.
+- Lambda comprueba firma, expiración, propietario, solicitante y estado;
+- la transición a Completado evita reutilizar el token para el mismo acuerdo.
 
 Rutas:
 
 ```text
-GET  /usuarios/{id}/qr
+POST /usuarios/{id}/qr-token
 POST /acuerdos/{id}/confirmar
 ```
 
@@ -231,7 +223,7 @@ POST   /acuerdos/{id}/aceptar
 POST   /acuerdos/{id}/rechazar
 POST   /acuerdos/{id}/confirmar
 
-GET    /usuarios/{id}/qr
+POST   /usuarios/{id}/qr-token
 POST   /imagenes/presign
 ```
 
@@ -256,8 +248,8 @@ POST /acuerdos/{id}/rechazar
 POST /acuerdos/{id}/confirmar
 { "usuarioId": "solicitante", "qrToken": "reloop:user:..." }
 
-GET /usuarios/{id}/qr
-{ "success": true, "data": { "textoQr": "reloop:user:<qrToken>" } }
+POST /usuarios/{id}/qr-token
+{ "usuarioId": "propietario" }
 ```
 
 En una donación, `objetoOfrecidoId` se envía como `null`. Las respuestas de
@@ -294,7 +286,7 @@ Además:
 3. Actualizar `reloop_objetos` y validaciones.
 4. Desplegar Lambda de imágenes y probar la subida.
 5. Desplegar Lambda de acuerdos.
-6. Agregar `qrToken` a usuarios y desplegar la validación del QR.
+6. Desplegar generación/validación de QR.
 7. Crear rutas en API Gateway.
 8. Probar con Postman: Donación completa e Intercambio completo.
 9. Recién después probar desde Android.
