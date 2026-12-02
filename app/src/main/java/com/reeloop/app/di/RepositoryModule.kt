@@ -18,9 +18,9 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object RepositoryModule {
-    private const val USAR_NUBE= false
+    private const val USAR_NUBE = true
     @Provides @Singleton
-     fun provideAuthRepository(remoto: Lazy<AuthRepositoryImpl>, fake: FakeAuthRepository): AuthRepository =
+    fun provideAuthRepository(remoto: Lazy<AuthRepositoryImpl>, fake: FakeAuthRepository): AuthRepository =
         if (USAR_NUBE) remoto.get() else fake
 
     @Provides @Singleton
