@@ -25,5 +25,5 @@ data class Acuerdo(
     }
 }
 
-data class QrDinamico(val textoQr: String, val expiraEn: Long)
+data class QrUsuario(val textoQr: String)
 data class ImagenSubida(val imagenKey: String, val imagenUrl: String)
