@@ -30,8 +30,7 @@ data class CrearAcuerdoRequestDto(
 )
 data class UsuarioAccionRequestDto(val usuarioId: String)
 data class ConfirmarAcuerdoRequestDto(val usuarioId: String, val qrToken: String)
-data class QrTokenRequestDto(val usuarioId: String)
-data class QrTokenDto(val textoQr: String?, val expiraEn: Long?)
+data class QrUsuarioDto(val textoQr: String?)
 data class PresignImagenRequestDto(
     val usuarioId: String,
     val nombreArchivo: String,
