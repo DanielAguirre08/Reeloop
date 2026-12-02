@@ -7,9 +7,7 @@ import com.reeloop.app.domain.model.Objeto
 import com.reeloop.app.domain.repository.SesionRepository
 import com.reeloop.app.domain.usecase.EliminarObjetoUseCase
 import com.reeloop.app.domain.usecase.GetObjetoUseCase
-import com.reeloop.app.domain.usecase.CrearAcuerdoUseCase
-import com.reeloop.app.domain.usecase.GetObjetosUseCase
-import com.reeloop.app.domain.model.Opciones
+import com.reeloop.app.domain.usecase.SolicitarObjetoUseCase
 import com.reeloop.app.presentation.common.SnackbarTipo
 import com.reeloop.app.presentation.event.UiEvent
 import com.reeloop.app.presentation.event.UiEventBus
@@ -24,8 +22,7 @@ import javax.inject.Inject
 class DetalleViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getObjetoUseCase: GetObjetoUseCase,
-    private val getObjetosUseCase: GetObjetosUseCase,
-    private val crearAcuerdoUseCase: CrearAcuerdoUseCase,
+    private val solicitarObjetoUseCase: SolicitarObjetoUseCase,
     private val eliminarObjetoUseCase: EliminarObjetoUseCase,
     private val sesion: SesionRepository,
     private val eventBus: UiEventBus
@@ -41,14 +38,7 @@ class DetalleViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(estaCargando = true) }
             getObjetoUseCase(objetoId)
-                .onSuccess { objeto ->
-                    val yo = sesion.usuario.value?.id.orEmpty()
-                    val mios = getObjetosUseCase().getOrDefault(emptyList()).filter {
-                        it.propietarioId == yo && it.estado == Opciones.DISPONIBLE && it.id != objeto.id
-                    }
-                    guardarObjeto(objeto)
-                    _uiState.update { it.copy(objetosParaIntercambio = mios) }
-                }
+                .onSuccess { objeto -> guardarObjeto(objeto) }
                 .onFailure { error ->
                     _uiState.update { it.copy(estaCargando = false) }
                     mostrarMensaje(error.message ?: "No se pudo cargar el objeto", SnackbarTipo.ERROR)
@@ -56,21 +46,13 @@ class DetalleViewModel @Inject constructor(
         }
     }
 
-    fun seleccionarObjetoOfrecido(id: String) = _uiState.update { it.copy(objetoOfrecidoId = id) }
-
     fun solicitar() {
         if (_uiState.value.enviando) return   // evita el doble toque
-        val state = _uiState.value
-        val objeto = state.objeto ?: return
         viewModelScope.launch {
             _uiState.update { it.copy(enviando = true) }
-            crearAcuerdoUseCase(
-                objetoSolicitadoId = objetoId,
-                tipo = objeto.modalidad,
-                objetoOfrecidoId = state.objetoOfrecidoId.ifBlank { null }
-            )
-                .onSuccess {
-                    _uiState.update { actual -> actual.copy(enviando = false) }
+            solicitarObjetoUseCase(objetoId)
+                .onSuccess { objeto ->
+                    guardarObjeto(objeto)
                     mostrarMensaje("Solicitud enviada a ${objeto.propietarioNombre}", SnackbarTipo.SUCCESS)
                 }
                 .onFailure { error ->

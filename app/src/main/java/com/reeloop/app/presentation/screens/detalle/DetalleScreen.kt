@@ -26,7 +26,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.reeloop.app.domain.model.Opciones
 import com.reeloop.app.presentation.common.BotonPrincipal
 import com.reeloop.app.presentation.common.BotonSecundario
-import com.reeloop.app.presentation.common.CampoSelector
 import com.reeloop.app.ui.theme.Rojo
 import com.reeloop.app.ui.theme.TextoGris
 import com.reeloop.app.ui.theme.VerdePrincipal
@@ -76,17 +75,6 @@ fun DetalleScreen(
     ) {
         InfoObjeto(objeto = objeto, disponible = disponible)
 
-        if (!uiState.esMio && disponible && objeto.modalidad == Opciones.INTERCAMBIO) {
-            val etiquetas = uiState.objetosParaIntercambio.associate { "${it.nombre} · ${it.conservacion}" to it.id }
-            CampoSelector(
-                valor = etiquetas.entries.firstOrNull { it.value == uiState.objetoOfrecidoId }?.key.orEmpty(),
-                opciones = etiquetas.keys.toList(),
-                etiqueta = "Objeto que ofreces",
-                onSeleccion = { etiqueta -> etiquetas[etiqueta]?.let(viewModel::seleccionarObjetoOfrecido) }
-            )
-            if (etiquetas.isEmpty()) Text("Publica un objeto disponible antes de solicitar este intercambio.", color = TextoGris)
-        }
-
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BotonSecundario(
                 texto = "Ver pasaporte",
@@ -96,10 +84,10 @@ fun DetalleScreen(
             when {
                 // No es mío y está disponible
                 !uiState.esMio && disponible -> BotonPrincipal(
-                    texto = if (objeto.modalidad == Opciones.INTERCAMBIO) "Proponer intercambio" else "Solicitar donación",
+                    texto = "Solicitar objeto",
                     onClick = { viewModel.solicitar() },
                     modifier = Modifier.weight(1f),
-                    habilitado = !uiState.enviando && (objeto.modalidad != Opciones.INTERCAMBIO || uiState.objetoOfrecidoId.isNotBlank())
+                    habilitado = !uiState.enviando
                 )
                 // No es mío y ya no está disponible
                 !uiState.esMio -> BotonPrincipal(

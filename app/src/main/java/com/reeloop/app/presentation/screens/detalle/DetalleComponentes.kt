@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.sp
 import com.reeloop.app.domain.model.Objeto
 import com.reeloop.app.presentation.common.Etiqueta
 import com.reeloop.app.presentation.common.colorCategoria
-import com.reeloop.app.presentation.common.ImagenObjeto
 import com.reeloop.app.ui.theme.TextoGris
 import com.reeloop.app.ui.theme.TextoOscuro
 import com.reeloop.app.ui.theme.VerdePrincipal
@@ -31,7 +30,27 @@ import com.reeloop.app.ui.theme.VerdePrincipal
 internal fun InfoObjeto(objeto: Objeto, disponible: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         // Tarjeta con la inicial del objeto
-        ImagenObjeto(objeto, Modifier.fillMaxWidth().height(180.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(180.dp)
+                .background(colorCategoria(objeto.categoria), RoundedCornerShape(24.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(100.dp)
+                    .background(Color.White.copy(alpha = 0.45f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = objeto.nombre.take(1).uppercase(),
+                    fontSize = 44.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextoOscuro
+                )
+            }
+        }
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -51,7 +70,6 @@ internal fun InfoObjeto(objeto: Objeto, disponible: Boolean) {
         Text(text = "Publicado por ${objeto.propietarioNombre}", color = TextoGris)
         Text(text = objeto.descripcion, color = TextoOscuro, lineHeight = 24.sp)
         Text(text = "Peso aproximado: ${objeto.peso} kg", color = TextoGris)
-        if (objeto.distrito.isNotBlank()) Text(text = "Distrito de entrega: ${objeto.distrito}", color = TextoGris)
 
         Column {
             Text(

@@ -45,8 +45,9 @@ fun AppBottomBar(navController: NavHostController) {
                 selected = Rutas.pestanaDe(ruta) == item.ruta,
                 onClick = {
                     navController.navigate(item.ruta) {
-                        popUpTo(Rutas.INICIO)
+                        popUpTo(Rutas.INICIO) { saveState = true }
                         launchSingleTop = true
+                        restoreState = true
                     }
                 },
                 icon = { Icon(item.icono, contentDescription = item.titulo) },
