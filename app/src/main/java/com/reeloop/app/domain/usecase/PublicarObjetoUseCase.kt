@@ -17,11 +17,7 @@ class PublicarObjetoUseCase @Inject constructor(
         categoria: String,
         conservacion: String,
         peso: Double?,
-        modalidad: String,
-        telefonoContacto: String = "999999999",
-        distrito: String = Opciones.distritosLima.first(),
-        imagenKey: String = "",
-        imagenUrl: String = ""
+        modalidad: String
     ): Result<Objeto> {
         val usuario = sesion.usuarioActual().getOrElse { return Result.failure(it) }
         val error = when {
@@ -31,8 +27,6 @@ class PublicarObjetoUseCase @Inject constructor(
             categoria !in Opciones.categorias -> "Elige una categoría"
             conservacion !in Opciones.conservaciones -> "Elige el estado de conservación"
             modalidad !in Opciones.modalidades -> "Elige una modalidad"
-            !telefonoContacto.matches(Regex("^9\\d{8}$")) -> "Ingresa un celular válido de 9 dígitos"
-            distrito !in Opciones.distritosLima -> "Elige un distrito de Lima"
             else -> null
         }
         if (error != null) return Result.failure(Exception(error))
@@ -46,11 +40,7 @@ class PublicarObjetoUseCase @Inject constructor(
                 peso = peso ?: 0.0,
                 modalidad = modalidad,
                 propietarioId = usuario.id,
-                propietarioNombre = usuario.nombre,
-                telefonoContacto = telefonoContacto,
-                distrito = distrito,
-                imagenKey = imagenKey,
-                imagenUrl = imagenUrl
+                propietarioNombre = usuario.nombre
             )
         )
     }

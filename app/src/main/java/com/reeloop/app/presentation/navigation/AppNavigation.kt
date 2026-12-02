@@ -108,7 +108,7 @@ fun AppNavigation(navController: NavHostController, sesion: SesionRepository) {
         }
         composable(Rutas.SOLICITUDES) {
             SolicitudesScreen(
-                onVerQr = { irAPestana(Rutas.PERFIL) },
+                onVerQr = { id -> navController.navigate(Rutas.codigoQr(id)) },
                 onConfirmarEntrega = { id -> navController.navigate(Rutas.escanearQr(id)) }
             )
         }

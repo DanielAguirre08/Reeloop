@@ -1,7 +1,6 @@
 package com.reeloop.app.presentation.screens.perfil
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +43,6 @@ import com.reeloop.app.presentation.common.AccesoRapido
 import com.reeloop.app.presentation.common.CargandoContenido
 import com.reeloop.app.presentation.common.ErrorAlCargar
 import com.reeloop.app.presentation.common.TarjetaMetrica
-import com.reeloop.app.presentation.screens.codigoqr.generarQr
 import com.reeloop.app.ui.theme.Rojo
 import com.reeloop.app.ui.theme.TextoGris
 import com.reeloop.app.ui.theme.TextoOscuro
@@ -86,21 +84,6 @@ fun PerfilScreen(
             }
         }
         if (usuario != null) {
-            item {
-                Column(
-                    modifier = Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(24.dp)).padding(18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("Mi QR de confirmación", fontWeight = FontWeight.Bold, color = TextoOscuro)
-                    if (estado.qrTexto.isNotBlank()) {
-                        Image(generarQr(estado.qrTexto), contentDescription = "QR único del usuario", modifier = Modifier.size(190.dp))
-                        Text("Este QR es único para tu cuenta y no cambia.", color = TextoGris, textAlign = TextAlign.Center)
-                    } else {
-                        Text(estado.qrError.ifBlank { "Generando QR seguro..." }, color = TextoGris, textAlign = TextAlign.Center)
-                    }
-                }
-            }
             item {
                 AccesoRapido(
                     Icons.Default.Inventory2,

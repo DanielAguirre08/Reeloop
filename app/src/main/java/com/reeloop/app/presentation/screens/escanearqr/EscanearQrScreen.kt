@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,6 +29,7 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.reeloop.app.presentation.common.BotonPrincipal
 import com.reeloop.app.presentation.common.BotonSecundario
 import com.reeloop.app.presentation.common.CampoSelector
+import com.reeloop.app.presentation.common.CampoTexto
 import com.reeloop.app.ui.theme.Rojo
 import com.reeloop.app.ui.theme.TextoGris
 import com.reeloop.app.ui.theme.TextoOscuro
@@ -63,7 +65,7 @@ fun EscanearQrScreen(
     ) {
         Text("Confirmar entrega", fontSize = 27.sp, fontWeight = FontWeight.Bold, color = TextoOscuro)
         Text(
-            "Selecciona el acuerdo y escanea el QR único que muestra el propietario.",
+            "Escanea el QR que muestra el propietario o escribe los 6 dígitos.",
             color = TextoGris,
             textAlign = TextAlign.Center
         )
@@ -75,8 +77,8 @@ fun EscanearQrScreen(
             return@Column
         }
 
-        val etiquetas = state.pendientes.associate { acuerdo ->
-            etiquetaObjeto(acuerdo.objetoSolicitadoNombre, acuerdo.propietarioNombre, acuerdo.id) to acuerdo.id
+        val etiquetas = state.pendientes.associate { objeto ->
+            etiquetaObjeto(objeto.nombre, objeto.propietarioNombre, objeto.id) to objeto.id
         }
         val etiquetaSeleccionada = etiquetas.entries
             .firstOrNull { it.value == state.idSeleccionado }?.key.orEmpty()
@@ -88,11 +90,22 @@ fun EscanearQrScreen(
             onSeleccion = { etiqueta -> etiquetas[etiqueta]?.let(viewModel::seleccionarObjeto) },
             modifier = Modifier.fillMaxWidth()
         )
+        CampoTexto(
+            valor = state.codigo,
+            onCambio = viewModel::cambiarCodigo,
+            etiqueta = "Código de 6 dígitos",
+            teclado = KeyboardType.Number
+        )
         if (state.error.isNotBlank()) {
             Text(state.error, color = Rojo, modifier = Modifier.fillMaxWidth())
         }
+        BotonPrincipal(
+            texto = "Confirmar entrega",
+            onClick = viewModel::confirmarSeleccionado,
+            habilitado = state.idSeleccionado.isNotBlank() && state.codigo.length == 6
+        )
         BotonSecundario(
-            texto = "Escanear QR y confirmar",
+            texto = "Escanear QR",
             onClick = {
                 val opciones = GmsBarcodeScannerOptions.Builder()
                     .setBarcodeFormats(Barcode.FORMAT_QR_CODE)

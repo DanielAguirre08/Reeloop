@@ -2,9 +2,6 @@ package com.reeloop.app.di
 
 import com.reeloop.app.data.remote.api.AuthApiService
 import com.reeloop.app.data.remote.api.ObjetoApiService
-import com.reeloop.app.data.remote.api.AcuerdoApiService
-import com.reeloop.app.data.remote.api.ImagenApiService
-import com.reeloop.app.data.remote.api.QrApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -40,8 +37,4 @@ object NetworkModule {
     @Provides @Singleton
     fun provideObjetoApiService(retrofit: Retrofit): ObjetoApiService =
         retrofit.create(ObjetoApiService::class.java)
-
-    @Provides @Singleton fun provideAcuerdoApiService(retrofit: Retrofit): AcuerdoApiService = retrofit.create(AcuerdoApiService::class.java)
-    @Provides @Singleton fun provideQrApiService(retrofit: Retrofit): QrApiService = retrofit.create(QrApiService::class.java)
-    @Provides @Singleton fun provideImagenApiService(retrofit: Retrofit): ImagenApiService = retrofit.create(ImagenApiService::class.java)
 }
