@@ -1,30 +1,19 @@
 package com.reeloop.app.presentation.screens.publicar
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -36,11 +25,8 @@ import com.reeloop.app.presentation.common.CampoSelector
 import com.reeloop.app.presentation.common.CampoTexto
 import com.reeloop.app.presentation.common.ChipOpcion
 import com.reeloop.app.presentation.common.esPantallaCompacta
-import com.reeloop.app.ui.theme.Borde
 import com.reeloop.app.ui.theme.Rojo
 import com.reeloop.app.ui.theme.TextoOscuro
-import com.reeloop.app.ui.theme.VerdeClaro
-import com.reeloop.app.ui.theme.VerdePrincipal
 
 @Composable
 fun PublicarScreen(
@@ -62,8 +48,6 @@ fun PublicarScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        ZonaFoto()
-
         if (compacta) Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CampoTexto(
                 valor = uiState.nombre,
@@ -152,31 +136,5 @@ fun PublicarScreen(
             onClick = viewModel::publicar,
             habilitado = !uiState.estaCargando
         )
-    }
-}
-
-// Solo diseño: las fotos están fuera del alcance del proyecto.
-@Composable
-private fun ZonaFoto() {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(150.dp)
-            .background(VerdeClaro.copy(alpha = 0.4f), RoundedCornerShape(20.dp))
-            .border(1.dp, Borde, RoundedCornerShape(20.dp))
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.size(48.dp).background(VerdeClaro, CircleShape)
-            ) {
-                Icon(Icons.Default.Add, contentDescription = null, tint = VerdePrincipal)
-            }
-            Text("Añadir fotografía", color = VerdePrincipal, fontWeight = FontWeight.SemiBold)
-        }
     }
 }
